@@ -12,8 +12,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torchvision
 
-HF_REPO = "VipulG-Code/surfaceguard-resnet34"      # public model repo that holds resnet34_s42.pt
-WEIGHTS_NAME = "resnet34_s42.pt"
+HF_REPO = "VipulG-Code/surfaceguard-weights"
+WEIGHTS_NAME = "resnet34_unet_gate_tta.pt"
 H, W = 128, 800
 DEFECTS = ["defect_a", "defect_b", "defect_c", "defect_d"]
 NC = 4
@@ -67,8 +67,12 @@ def load_model():
     torch.set_num_threads(2)
     path = os.path.join("weights", WEIGHTS_NAME)
     if not os.path.exists(path):
-        from huggingface_hub import hf_hub_download
-        path = hf_hub_download(repo_id=HF_REPO, filename=WEIGHTS_NAME)
+    from huggingface_hub import hf_hub_download
+    path = hf_hub_download(
+        repo_id=HF_REPO,
+        filename=WEIGHTS_NAME,
+        repo_type="model"
+    )
     model = ResNetUNetCls("resnet34", 1, pretrained=False)
     model.load_state_dict(torch.load(path, map_location="cpu"))
     return model.eval()
